@@ -85,6 +85,7 @@ SUMMARY_LONG_FILE: Final[Path] = ARTIFACTS_DIR / "drift_summary_long_shelhamer.c
 
 REQUESTS_DRIFT_THRESHOLD: Final[float] = 20.0
 ERRORS_DRIFT_THRESHOLD: Final[float] = 1.0
+ERROR_RATE_DRIFT_THRESHOLD: Final[float] = 0.01
 LATENCY_DRIFT_THRESHOLD: Final[float] = 1000.0
 
 # === DEFINE THE MAIN FUNCTION ===
@@ -133,6 +134,9 @@ def main() -> None:
         [
             pl.col("requests").mean().alias("reference_avg_requests"),
             pl.col("errors").mean().alias("reference_avg_errors"),
+            (pl.col("errors") / pl.col("requests"))
+            .mean()
+            .alias("reference_avg_error_rate"),
             pl.col("total_latency_ms").mean().alias("reference_avg_latency_ms"),
         ]
     )
@@ -141,6 +145,9 @@ def main() -> None:
         [
             pl.col("requests").mean().alias("current_avg_requests"),
             pl.col("errors").mean().alias("current_avg_errors"),
+            (pl.col("errors") / pl.col("requests"))
+            .mean()
+            .alias("current_avg_error_rate"),
             pl.col("total_latency_ms").mean().alias("current_avg_latency_ms"),
         ]
     )
@@ -194,6 +201,12 @@ def main() -> None:
         .alias("errors_mean_difference")
     )
 
+    error_rate_mean_difference_recipe: pl.Expr = (
+        (pl.col("current_avg_error_rate") - pl.col("reference_avg_error_rate"))
+        .round(4)
+        .alias("error_rate_mean_difference")
+    )
+
     latency_mean_difference_recipe: pl.Expr = (
         (pl.col("current_avg_latency_ms") - pl.col("reference_avg_latency_ms"))
         .round(2)
@@ -207,6 +220,7 @@ def main() -> None:
         [
             requests_mean_difference_recipe,
             errors_mean_difference_recipe,
+            error_rate_mean_difference_recipe,
             latency_mean_difference_recipe,
         ]
     )
@@ -229,6 +243,10 @@ def main() -> None:
         pl.col("errors_mean_difference").abs() > ERRORS_DRIFT_THRESHOLD
     ).alias("errors_is_drifting_flag")
 
+    error_rate_is_drifting_flag_recipe: pl.Expr = (
+        pl.col("error_rate_mean_difference").abs() > ERROR_RATE_DRIFT_THRESHOLD
+    ).alias("error_rate_is_drifting_flag")
+
     latency_is_drifting_flag_recipe: pl.Expr = (
         pl.col("latency_mean_difference_ms").abs() > LATENCY_DRIFT_THRESHOLD
     ).alias("latency_is_drifting_flag")
@@ -240,6 +258,7 @@ def main() -> None:
         [
             requests_is_drifting_flag_recipe,
             errors_is_drifting_flag_recipe,
+            error_rate_is_drifting_flag_recipe,
             latency_is_drifting_flag_recipe,
         ]
     )
