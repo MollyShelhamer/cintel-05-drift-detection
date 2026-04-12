@@ -18,6 +18,24 @@ to get these projects running on your machine.
 - **Your Files** - how to copy the example and create your version
 - **Glossary** - project terms and concepts
 
+## Custom Project
+
+### Dataset
+- I used the existing datasets, reference_metrics_case.csv and current_metrics_case.csv.
+- Each dataset includes: requests, errors, and total_latency_ms
+
+### Signals
+- New signal: error rate = errors / requests
+
+### Experiments
+-Drift detection logic changed to compare error rates, but kept the same for requests, errors, and latency.
+
+### Results
+- New reports: error_rate_mean_difference and error_is_drifting_flag
+
+### Interpretation
+- Error rates can be accounted for to make business decisions, instead of looking at errors or requests alone.
+
 ## Additional Resources
 
 - [Suggested Datasets](https://denisecase.github.io/pro-analytics-02/reference/datasets/cintel/)
