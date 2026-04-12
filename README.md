@@ -71,6 +71,9 @@ Follow the [step-by-step workflow guide](https://denisecase.github.io/pro-analyt
 4. Phase 4. **Modify**
 5. Phase 5. **Apply**
 
+## Phase 4: Modify
+- Updated error drift threshold from 2.0 to 1.0
+
 ## Challenges
 
 Challenges are expected.
