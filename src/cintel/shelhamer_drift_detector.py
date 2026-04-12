@@ -1,8 +1,8 @@
 """
-case_drift_detector.py - Project script (example).
+shelhamer_drift_detector.py - Project script (example).
 
-Author: Denise Case
-Date: 2026-03
+Author: Molly Shelhamer
+Date: 2026-04
 
 Reference and Current System Metrics Data
 
@@ -39,7 +39,7 @@ Paths (relative to repo root)
 
 Terminal command to run this file from the root project folder
 
-    uv run python -m cintel.case_drift_detector
+    uv run python -m cintel.shelhamer_drift_detector
 
 OBS:
   Don't edit this file - it should remain a working example.
